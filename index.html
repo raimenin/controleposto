@@ -4,7 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#0f172a">
+<meta name="mobile-web-app-capable" content="yes">
 <title>V-DRIVE</title>
+
+<!-- ÍCONE OFICIAL DO APLICATIVO -->
+<link rel="icon" type="image/png" sizes="192x192" href="https://img.icons8.com/fluent/192/car.png">
+<link rel="apple-touch-icon" href="https://img.icons8.com/fluent/192/car.png">
+
 <style>
 :root{--b:#0f172a;--s:#1e293b;--t:#f8fafc;--m:#94a3b8;--p:#3b82f6;--g:#10b981;--y:#f59e0b;--r:#ef4444;--br:#334155}
 *{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,sans-serif;-webkit-tap-highlight-color:transparent}
@@ -44,7 +50,7 @@ nav{position:fixed;bottom:0;left:0;right:0;height:60px;background:var(--s);borde
 <body>
 
 <header>
-  <div class="app-t">V-DRIVE</div>
+  <div class="app-t">🚗 V-DRIVE</div>
   <button class="btn btn-o btn-sm" onclick="openM('m-backup')">💾 Backup</button>
 </header>
 
@@ -122,12 +128,10 @@ nav{position:fixed;bottom:0;left:0;right:0;height:60px;background:var(--s);borde
     <button class="btn btn-g" onclick="togMaintForm(1, true)">📦 Vários Itens</button>
   </div>
   
-  <!-- FORMULÁRIO DE MANUTENÇÃO -->
   <div class="card" id="m-form-card" style="display:none">
     <div class="card-t"><span id="m-form-title">Configurar Manutenção</span><button class="btn btn-o btn-sm" onclick="togMaintForm(0)">✕</button></div>
     <form onsubmit="saveMaint(event)">
       
-      <!-- Bloco de Item Único -->
       <div id="box-single">
         <div style="margin-bottom:8px">
           <label>Selecione a Peça / Serviço</label>
@@ -148,7 +152,6 @@ nav{position:fixed;bottom:0;left:0;right:0;height:60px;background:var(--s);borde
         </div>
       </div>
 
-      <!-- Bloco de Vários Itens (Pacote) -->
       <div id="box-multi" style="display:none;margin-bottom:10px">
         <label>Marque todos os itens trocados:</label>
         <label class="chk-item"><input type="checkbox" name="pkg" value="Troca de Óleo" checked> 🛢️ Troca de Óleo (10.000 km / 6m)</label>
@@ -164,7 +167,6 @@ nav{position:fixed;bottom:0;left:0;right:0;height:60px;background:var(--s);borde
         <div><label>Km em que foi feita</label><input type="number" id="m-km" required></div>
       </div>
 
-      <!-- Intervalos para Item Único -->
       <div id="box-intervals">
         <div class="g2" style="margin-bottom:8px">
           <div><label>Trocar a cada (Km)</label><input type="number" id="m-ikm" placeholder="10000"></div>
@@ -403,7 +405,6 @@ function setOdo(){
   if(v!==null&&!isNaN(parseInt(v,10))){D.odo=parseInt(v,10);save()}
 }
 
-// Alternar entre formulário de item único ou pacote múltiplo
 function togMaintForm(s, isMulti=false){
   isMultiMode = isMulti;
   document.getElementById('m-form-card').style.display=s?'block':'none';
@@ -431,11 +432,9 @@ function saveMaint(e){
   const cost = parseFloat(document.getElementById('m-cost').value)||0;
 
   if (isMultiMode) {
-    // Modo pacote múltiplo
     const chks = document.querySelectorAll('input[name="pkg"]:checked');
     if (!chks.length) { alert('Selecione pelo menos um item do pacote!'); return; }
     
-    // Intervalos pré-configurados padrão para cada peça comum
     const defaults = {
       'Troca de Óleo': { ikm: 10000, imo: 6 },
       'Filtro de Óleo': { ikm: 10000, imo: 6 },
@@ -448,7 +447,6 @@ function saveMaint(e){
     chks.forEach(chk => {
       const name = chk.value;
       const def = defaults[name] || { ikm: 10000, imo: 6 };
-      // Se já existe, atualiza; se não, cria novo
       let existing = D.m.find(x => x.name === name);
       if (existing) {
         existing.date = date; existing.km = km;
@@ -458,10 +456,9 @@ function saveMaint(e){
       D.h.unshift({ name, date, km, cost: 0 });
     });
 
-    if (cost > 0 && D.h.length > 0) D.h[0].cost = cost; // Aplica o valor no histórico
+    if (cost > 0 && D.h.length > 0) D.h[0].cost = cost;
     alert('Itens adicionados com sucesso!');
   } else {
-    // Modo Item Único
     const pre=document.getElementById('m-preset').value;
     const name=pre==='custom'?(document.getElementById('m-c-name').value.trim()||'Item'):pre;
     const ikm=parseInt(document.getElementById('m-ikm').value,10)||0;
