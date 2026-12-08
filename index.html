@@ -21,7 +21,7 @@ header{position:fixed;top:0;left:0;right:0;height:52px;background:var(--s);displ
 .card-t{font-size:14px;font-weight:700;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center}
 .g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .g3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:12px}
-.g4{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:12px}
+.g4{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:10px}
 .stat{background:#0b1120;border:1px solid var(--br);border-radius:10px;padding:8px 6px;text-align:center}
 .stat small{display:block;font-size:10px;color:var(--m);font-weight:700;text-transform:uppercase;margin-bottom:2px}
 .stat strong{font-size:13px;color:#60a5fa}
@@ -46,6 +46,11 @@ nav{position:fixed;bottom:0;left:0;right:0;height:64px;background:var(--s);borde
 .empty{text-align:center;padding:18px;color:var(--m);font-size:13px}
 .chk-item{display:flex;align-items:center;gap:8px;background:#0b1120;padding:8px;border-radius:6px;margin-bottom:6px;font-size:13px}
 .chk-item input{width:18px;height:18px;margin:0}
+
+/* FILTRO DE DATAS */
+.filter-bar{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:10px;-webkit-overflow-scrolling:touch}
+.f-chip{background:#0b1120;border:1px solid var(--br);color:var(--m);padding:6px 12px;border-radius:20px;font-size:11px;font-weight:700;white-space:nowrap;cursor:pointer}
+.f-chip.act{background:var(--p);color:#fff;border-color:var(--p)}
 
 /* TIMELINE */
 .timeline{position:relative;padding-left:18px;margin-top:10px}
@@ -98,11 +103,10 @@ nav{position:fixed;bottom:0;left:0;right:0;height:64px;background:var(--s);borde
         <input type="checkbox" id="f-full" checked style="width:20px;height:20px">
       </div>
 
-      <!-- CAMPO DE ANEXAR NOTA FISCAL -->
+      <!-- NOTA FISCAL -->
       <div style="margin-bottom:12px">
         <label>Cupom / Nota Fiscal (Opcional)</label>
         <input type="file" id="f-receipt" accept="image/*" capture="environment" style="display:none" onchange="handleReceiptFile(event)">
-        
         <div style="display:flex;gap:8px;align-items:center">
           <button type="button" class="btn btn-o btn-sm" style="flex:1;height:38px" onclick="document.getElementById('f-receipt').click()">
             📷 Tirar Foto / Anexar Nota
@@ -111,10 +115,9 @@ nav{position:fixed;bottom:0;left:0;right:0;height:64px;background:var(--s);borde
             🗑️ Remover
           </button>
         </div>
-
         <div id="receipt-preview-box" style="display:none;margin-top:8px;text-align:center">
           <img id="receipt-preview-img" style="max-height:100px;border-radius:6px;border:1px solid var(--br)">
-          <div style="font-size:10px;color:var(--g);margin-top:2px">✓ Nota fiscal anexada e compactada</div>
+          <div style="font-size:10px;color:var(--g);margin-top:2px">✓ Nota fiscal compactada com sucesso</div>
         </div>
       </div>
 
@@ -127,38 +130,92 @@ nav{position:fixed;bottom:0;left:0;right:0;height:64px;background:var(--s);borde
 </section>
 
 <!-- ==========================================
-     ABA 2: RELATÓRIOS & MÉTRICAS
+     ABA 2: RELATÓRIOS DETALHADOS POR DATA (NOVO!)
 =========================================== -->
 <section id="t-rep" class="tab">
-  <div class="card">
-    <div class="card-t">📈 Eficiência & Médias</div>
-    <div class="g4">
-      <div class="stat"><small>Distância Total</small><strong id="rep-tot-dist">0 km</strong></div>
-      <div class="stat"><small>Média Diária</small><strong id="rep-day-km">0 km/dia</strong></div>
-      <div class="stat"><small>Custo por Km</small><strong id="rep-cost-km">R$ 0,00</strong></div>
-      <div class="stat"><small>Custo por Dia</small><strong id="rep-cost-day">R$ 0,00</strong></div>
+  
+  <!-- BARRA DE FILTRO POR DATA -->
+  <div class="card" style="padding:10px 12px">
+    <div style="font-size:12px;font-weight:700;color:var(--m);margin-bottom:6px">FILTRAR PERÍODO:</div>
+    <div class="filter-bar">
+      <div class="f-chip act" onclick="setFilter('all', this)">Tudo</div>
+      <div class="f-chip" onclick="setFilter('month', this)">Este Mês</div>
+      <div class="f-chip" onclick="setFilter('last_month', this)">Mês Passado</div>
+      <div class="f-chip" onclick="setFilter('30days', this)">Últimos 30 Dias</div>
+      <div class="f-chip" onclick="setFilter('custom', this)">Personalizado 📅</div>
     </div>
-  </div>
 
-  <div class="card">
-    <div class="card-t">
-      <span>📊 Gastos Mensais</span>
-      <div style="font-size:10px;display:flex;gap:8px">
-        <span style="color:var(--p)">■ Combustível</span>
-        <span style="color:var(--y)">■ Manutenção</span>
+    <!-- Seletor de Datas Personalizado -->
+    <div id="custom-date-box" style="display:none;margin-top:6px;border-top:1px solid var(--br);padding-top:8px">
+      <div class="g2">
+        <div><label>De (Início)</label><input type="date" id="rep-start-date" onchange="applyCustomFilter()"></div>
+        <div><label>Até (Fim)</label><input type="date" id="rep-end-date" onchange="applyCustomFilter()"></div>
       </div>
     </div>
-    <div id="rep-chart-box" style="margin-top:6px;overflow-x:auto"></div>
+    <div style="font-size:11px;color:#60a5fa;margin-top:4px" id="filter-status-desc">Mostrando todo o histórico acumulado</div>
   </div>
 
+  <!-- 1. RESUMO GERAL DE EFICIÊNCIA -->
   <div class="card">
-    <div class="card-t">🕒 Linha do Tempo do Veículo</div>
+    <div class="card-t">📈 Eficiência & Quilometragem</div>
+    <div class="g4">
+      <div class="stat"><small>Distância Percorrida</small><strong id="rep-tot-dist">0 km</strong></div>
+      <div class="stat"><small>Média Diária</small><strong id="rep-day-km">0 km/dia</strong></div>
+      <div class="stat"><small>Custo Total por Km</small><strong id="rep-cost-km">R$ 0,00</strong></div>
+      <div class="stat"><small>Custo por Dia</small><strong id="rep-cost-day">R$ 0,00</strong></div>
+    </div>
+    
+    <!-- Detalhes de Gastos Totais -->
+    <div style="background:#0b1120;border:1px solid var(--br);border-radius:8px;padding:8px 10px;font-size:11px;line-height:1.6">
+      <div style="display:flex;justify-content:space-between"><span>Gasto em Combustível:</span><strong id="rep-sub-fuel" style="color:var(--p)">R$ 0,00</strong></div>
+      <div style="display:flex;justify-content:space-between"><span>Gasto em Manutenção:</span><strong id="rep-sub-maint" style="color:var(--y)">R$ 0,00</strong></div>
+      <div style="display:flex;justify-content:space-between;border-top:1px dashed var(--br);margin-top:4px;padding-top:4px;font-size:12px">
+        <span>Gasto Total no Período:</span><strong id="rep-grand-total" style="color:var(--g)">R$ 0,00</strong>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. DETALHAMENTO DO CONSUMO (KM/L) -->
+  <div class="card">
+    <div class="card-t">⛽ Raio-X do Consumo (km/L)</div>
+    <div class="g3">
+      <div class="stat"><small>Média km/L</small><strong id="rep-kml-avg" style="color:var(--g)">-- km/L</strong></div>
+      <div class="stat"><small>Melhor Média</small><strong id="rep-kml-best" style="color:#60a5fa">-- km/L</strong></div>
+      <div class="stat"><small>Pior Média</small><strong id="rep-kml-worst" style="color:var(--y)">-- km/L</strong></div>
+    </div>
+    <div class="g2">
+      <div class="stat"><small>Litros Abastecidos</small><strong id="rep-tot-liters">0 L</strong></div>
+      <div class="stat"><small>Preço Médio / Litro</small><strong id="rep-avg-price">R$ 0,00</strong></div>
+    </div>
+  </div>
+
+  <!-- 3. DIVISÃO POR TIPO DE COMBUSTÍVEL -->
+  <div class="card">
+    <div class="card-t">🛢️ Combustíveis Usados no Período</div>
+    <div id="rep-fuel-types-list"></div>
+  </div>
+
+  <!-- 4. GRÁFICO COMPARATIVO MENSAL -->
+  <div class="card">
+    <div class="card-t">
+      <span>📊 Histórico por Mês</span>
+      <div style="font-size:10px;display:flex;gap:8px">
+        <span style="color:var(--p)">■ Combustível</span>
+        <span style="color:var(--y)">■ Oficina</span>
+      </div>
+    </div>
+    <div id="rep-chart-box" style="overflow-x:auto"></div>
+  </div>
+
+  <!-- 5. LINHA DO TEMPO DO PERÍODO -->
+  <div class="card">
+    <div class="card-t">🕒 Linha do Tempo no Período</div>
     <div id="rep-timeline" class="timeline"></div>
   </div>
 </section>
 
 <!-- ==========================================
-     ABA 3: CALCULADORAS (VIAGEM + FLEX)
+     ABA 3: CALCULADORAS
 =========================================== -->
 <section id="t-calc" class="tab">
   <div class="card">
@@ -323,11 +380,19 @@ let D={th:70,odo:0,f:[],m:[],h:[]};
 const SKEY='meu_carro_data_v2';
 let isMultiMode=false;
 let currentReceiptBase64 = null;
+let currentFilterMode = 'all'; // all, month, last_month, 30days, custom
 
 window.onload=()=>{
   const s=localStorage.getItem(SKEY);
   if(s)try{D=Object.assign(D,JSON.parse(s))}catch(e){}
   document.getElementById('fl-th').value=D.th||70;
+  
+  // Iniciar datas do filtro personalizado
+  const today = new Date().toISOString().split('T')[0];
+  document.getElementById('rep-end-date').value = today;
+  const d30 = new Date(); d30.setDate(d30.getDate() - 30);
+  document.getElementById('rep-start-date').value = d30.toISOString().split('T')[0];
+
   resFuel();render();
 };
 
@@ -338,6 +403,7 @@ function swTab(t,b){
   document.getElementById('t-'+t).classList.add('act');
   b.classList.add('act');window.scrollTo(0,0);
   if(t==='calc') prefillTrip();
+  if(t==='rep') renderAdvancedReports();
 }
 function openM(id){document.getElementById(id).classList.add('open')}
 function closeM(id){document.getElementById(id).classList.remove('open')}
@@ -350,7 +416,7 @@ function prevL(){
   document.getElementById('f-lit').innerText=(p>0?(t/p):0).toFixed(2)+' L';
 }
 
-/* COMPACTADOR DE FOTO DE NOTA FISCAL */
+/* FOTO E COMPACTADOR DA NOTA */
 function handleReceiptFile(event) {
   const file = event.target.files[0];
   if (!file) return;
@@ -361,21 +427,16 @@ function handleReceiptFile(event) {
     const img = new Image();
     img.src = e.target.result;
     img.onload = () => {
-      // Redimensiona para max 800px para economizar espaço sem perder leitura
       const maxW = 800;
-      let w = img.width;
-      let h = img.height;
+      let w = img.width, h = img.height;
       if (w > maxW) {
         h = Math.round((h * maxW) / w);
         w = maxW;
       }
       const canvas = document.createElement('canvas');
-      canvas.width = w;
-      canvas.height = h;
+      canvas.width = w; canvas.height = h;
       const ctx = canvas.getContext('2d');
       ctx.drawImage(img, 0, 0, w, h);
-      
-      // Converte para JPEG com qualidade 0.65 (gera arquivo levinho de ~35kb)
       currentReceiptBase64 = canvas.toDataURL('image/jpeg', 0.65);
       showReceiptPreview(currentReceiptBase64);
     };
@@ -446,7 +507,7 @@ function saveFuel(e){
     save();
     resFuel();
   } catch(err) {
-    alert('Aviso: Memória local cheia. Tente anexar uma foto menor ou exclua registros muito antigos.');
+    alert('Aviso: Armazenamento local cheio. Exclua registros antigos.');
   }
 }
 
@@ -470,7 +531,7 @@ function render(){
   });
   D.f=s.reverse();
 
-  // Resumos Básicos
+  // Resumos do topo
   const vk=D.f.filter(x=>x.kml>0);
   const avgKml=vk.length?(vk.reduce((a,b)=>a+b.kml,0)/vk.length):0;
   document.getElementById('s-avg').innerText=avgKml>0?avgKml.toFixed(1)+' km/L':'-- km/L';
@@ -480,12 +541,11 @@ function render(){
   document.getElementById('s-odo').innerText=codo.toLocaleString('pt-BR')+' km';
   document.getElementById('m-odo').innerText=codo.toLocaleString('pt-BR')+' km';
 
-  // Lista de Abastecimentos
+  // Histórico na aba de abastecimento
   const fl=document.getElementById('fuel-list');
   fl.innerHTML=D.f.length?'':'<div class="empty">Nenhum abastecimento gravado.</div>';
   D.f.forEach(f=>{
     const receiptBtn = f.receipt ? `<button class="btn btn-o btn-sm" style="color:#60a5fa;border-color:#60a5fa" onclick="viewReceipt('${f.id}')">🧾 Nota</button>` : '';
-    
     fl.innerHTML+=`<div class="item">
       <div style="display:flex;justify-content:space-between;margin-bottom:6px">
         <strong>${fmtBR(f.date)} <small style="color:var(--m)">• ${f.odo.toLocaleString('pt-BR')} km</small></strong>
@@ -504,71 +564,221 @@ function render(){
     </div>`;
   });
 
-  renderAdvancedReports(codo);
-
-  // Lista de Manutenções
-  const ml=document.getElementById('maint-list');
-  ml.innerHTML=D.m.length?'':'<div class="empty">Nenhum alerta cadastrado. Cadastre acima!</div>';
-  D.m.forEach(m=>{
-    let st='g',txt='',dtxt='';
-    if(m.ikm>0){
-      const rem=(m.km+m.ikm)-codo;
-      if(rem<=0){st='r';txt=`Vencido há ${Math.abs(rem)} km`}
-      else if(rem<=1000){st=st==='r'?'r':'y';txt=`Faltam ${rem} km`}
-      else txt=`Faltam ${rem} km`;
-    }
-    if(m.imo>0&&m.date){
-      const p=m.date.split('-');
-      const nx=new Date(p[0],p[1]-1,p[2]);
-      nx.setMonth(nx.getMonth()+m.imo);
-      const diff=Math.ceil((nx-new Date())/86400000);
-      if(diff<=0){st='r';dtxt=`Venceu há ${Math.abs(diff)} dias`}
-      else if(diff<=15){st=st==='r'?'r':'y';dtxt=`Faltam ${diff} dias`}
-      else dtxt=`Faltam ${diff} dias`;
-    }
-    const badge=st==='r'?'<span class="b-r">🚨 Vencido</span>':(st==='y'?'<span class="b-y">⚠️ Próximo</span>':'<span class="b-g">✅ Em dia</span>');
-    ml.innerHTML+=`<div class="item">
-      <div style="display:flex;justify-content:space-between;margin-bottom:6px">
-        <strong>${m.name}</strong>${badge}
-      </div>
-      <div style="font-size:12px;color:var(--m);margin-bottom:6px">Última: ${fmtBR(m.date)} aos ${m.km.toLocaleString('pt-BR')} km</div>
-      <div style="font-size:12px;background:#000;padding:6px;border-radius:6px;margin-bottom:8px">
-        ${txt?`<div>🛣️ <strong>Km:</strong> ${txt}</div>`:''}
-        ${dtxt?`<div>📅 <strong>Data:</strong> ${dtxt}</div>`:''}
-      </div>
-      <div style="display:flex;gap:6px">
-        <button class="btn btn-g btn-sm" style="flex:1" onclick="openDone('${m.id}')">✅ Troca Feita</button>
-        <button class="btn btn-o btn-sm" style="color:var(--r)" onclick="delM('${m.id}')">🗑️</button>
-      </div>
-    </div>`;
-  });
+  renderAdvancedReports();
+  renderMaintList(codo);
 }
 
-function renderAdvancedReports(codo) {
-  const odos = D.f.map(x=>x.odo).filter(x=>x>0);
-  let totalDist = 0, kmPerDay = 0, costPerKm = 0, costPerDay = 0;
-  const totalFuelCost = D.f.reduce((acc,x)=>acc+(x.tot||0),0);
-  const totalMaintCost = D.h.reduce((acc,x)=>acc+(x.cost||0),0);
-  const grandTotalCost = totalFuelCost + totalMaintCost;
+/* ========================================================
+   SISTEMA DE FILTRO E RELATÓRIO AVANÇADO POR DATAS
+======================================================== */
+function setFilter(mode, el) {
+  currentFilterMode = mode;
+  document.querySelectorAll('.f-chip').forEach(c => c.classList.remove('act'));
+  if(el) el.classList.add('act');
+  
+  const customBox = document.getElementById('custom-date-box');
+  customBox.style.display = (mode === 'custom') ? 'block' : 'none';
 
-  if (odos.length > 0) {
-    totalDist = Math.max(0, codo - Math.min(...odos));
-    const allDates = [...D.f.map(x=>x.date), ...D.h.map(x=>x.date)].filter(Boolean).sort();
-    if (allDates.length > 0) {
-      const diffDays = Math.max(1, Math.ceil(Math.abs(new Date() - new Date(allDates[0])) / (1000 * 60 * 60 * 24)));
-      kmPerDay = totalDist / diffDays;
-      costPerDay = grandTotalCost / diffDays;
-    }
-    if (totalDist > 0) costPerKm = grandTotalCost / totalDist;
+  renderAdvancedReports();
+}
+
+function applyCustomFilter() {
+  if (currentFilterMode === 'custom') {
+    renderAdvancedReports();
+  }
+}
+
+function getFilterDateRange() {
+  const now = new Date();
+  let start = null;
+  let end = new Date().toISOString().split('T')[0];
+  let label = 'Todo o histórico';
+
+  if (currentFilterMode === 'month') {
+    start = new Date(now.getFullYear(), now.getMonth(), 1).toISOString().split('T')[0];
+    label = 'Mês atual (' + now.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' }) + ')';
+  } else if (currentFilterMode === 'last_month') {
+    start = new Date(now.getFullYear(), now.getMonth() - 1, 1).toISOString().split('T')[0];
+    end = new Date(now.getFullYear(), now.getMonth(), 0).toISOString().split('T')[0];
+    label = 'Mês anterior (' + new Date(now.getFullYear(), now.getMonth() - 1, 1).toLocaleDateString('pt-BR', { month: 'long' }) + ')';
+  } else if (currentFilterMode === '30days') {
+    const d30 = new Date();
+    d30.setDate(d30.getDate() - 30);
+    start = d30.toISOString().split('T')[0];
+    label = 'Últimos 30 dias (' + fmtBR(start) + ' até ' + fmtBR(end) + ')';
+  } else if (currentFilterMode === 'custom') {
+    start = document.getElementById('rep-start-date').value;
+    end = document.getElementById('rep-end-date').value;
+    label = 'Período: ' + fmtBR(start) + ' até ' + fmtBR(end);
   }
 
-  document.getElementById('rep-tot-dist').innerText = totalDist.toLocaleString('pt-BR') + ' km';
-  document.getElementById('rep-day-km').innerText = kmPerDay.toFixed(1) + ' km/dia';
-  document.getElementById('rep-cost-km').innerText = fmtR(costPerKm) + '/km';
-  document.getElementById('rep-cost-day').innerText = fmtR(costPerDay) + '/dia';
+  return { start, end, label };
+}
 
+function renderAdvancedReports() {
+  const { start, end, label } = getFilterDateRange();
+  document.getElementById('filter-status-desc').innerText = 'Exibindo: ' + label;
+
+  // Filtrar Abastecimentos e Manutenções pelo período
+  const filteredFuel = D.f.filter(f => {
+    if (!f.date) return false;
+    if (start && f.date < start) return false;
+    if (end && f.date > end) return false;
+    return true;
+  });
+
+  const filteredMaint = D.h.filter(h => {
+    if (!h.date) return false;
+    if (start && h.date < start) return false;
+    if (end && h.date > end) return false;
+    return true;
+  });
+
+  // 1. CÁLCULOS DE QUILOMETRAGEM & CUSTOS
+  const odos = filteredFuel.map(x => Number(x.odo)).filter(x => x > 0);
+  let totalDist = 0;
+  if (odos.length > 1) {
+    totalDist = Math.max(...odos) - Math.min(...odos);
+  } else if (odos.length === 1 && currentFilterMode === 'all') {
+    totalDist = odos[0];
+  }
+
+  // Dias no período
+  let diffDays = 1;
+  const dates = [...filteredFuel.map(x => x.date), ...filteredMaint.map(x => x.date)].filter(Boolean).sort();
+  if (dates.length > 0) {
+    const dStart = start ? new Date(start) : new Date(dates[0]);
+    const dEnd = end ? new Date(end) : new Date(dates[dates.length - 1]);
+    diffDays = Math.max(1, Math.ceil(Math.abs(dEnd - dStart) / (1000 * 60 * 60 * 24)) + 1);
+  }
+
+  const fuelCost = filteredFuel.reduce((acc, x) => acc + (Number(x.tot) || 0), 0);
+  const maintCost = filteredMaint.reduce((acc, x) => acc + (Number(x.cost) || 0), 0);
+  const grandTotal = fuelCost + maintCost;
+
+  const kmPerDay = totalDist > 0 ? (totalDist / diffDays) : 0;
+  const costPerDay = grandTotal > 0 ? (grandTotal / diffDays) : 0;
+  const costPerKmTotal = totalDist > 0 ? (grandTotal / totalDist) : 0;
+  const costPerKmFuel = totalDist > 0 ? (fuelCost / totalDist) : 0;
+
+  // Exibir Métricas no Painel
+  document.getElementById('rep-tot-dist').innerText = totalDist > 0 ? totalDist.toLocaleString('pt-BR') + ' km' : '--';
+  document.getElementById('rep-day-km').innerText = kmPerDay > 0 ? kmPerDay.toFixed(1) + ' km/dia' : '--';
+  document.getElementById('rep-cost-km').innerText = costPerKmTotal > 0 ? fmtR(costPerKmTotal) + '/km' : '--';
+  document.getElementById('rep-cost-day').innerText = costPerDay > 0 ? fmtR(costPerDay) + '/dia' : '--';
+
+  document.getElementById('rep-sub-fuel').innerText = fmtR(fuelCost) + (totalDist > 0 ? ` (${fmtR(costPerKmFuel)}/km)` : '');
+  document.getElementById('rep-sub-maint').innerText = fmtR(maintCost);
+  document.getElementById('rep-grand-total').innerText = fmtR(grandTotal);
+
+  // 2. DETALHES DE CONSUMO (km/L)
+  const validKmls = filteredFuel.map(x => x.kml).filter(x => x !== null && x > 0);
+  const totalLiters = filteredFuel.reduce((acc, x) => acc + (Number(x.lit) || 0), 0);
+  
+  if (validKmls.length > 0) {
+    const avgKml = validKmls.reduce((a, b) => a + b, 0) / validKmls.length;
+    const bestKml = Math.max(...validKmls);
+    const worstKml = Math.min(...validKmls);
+
+    document.getElementById('rep-kml-avg').innerText = avgKml.toFixed(1) + ' km/L';
+    document.getElementById('rep-kml-best').innerText = bestKml.toFixed(1) + ' km/L';
+    document.getElementById('rep-kml-worst').innerText = worstKml.toFixed(1) + ' km/L';
+  } else {
+    document.getElementById('rep-kml-avg').innerText = '-- km/L';
+    document.getElementById('rep-kml-best').innerText = '-- km/L';
+    document.getElementById('rep-kml-worst').innerText = '-- km/L';
+  }
+
+  document.getElementById('rep-tot-liters').innerText = totalLiters.toFixed(1) + ' L';
+  document.getElementById('rep-avg-price').innerText = totalLiters > 0 ? fmtR(fuelCost / totalLiters) : 'R$ 0,00';
+
+  // 3. DIVISÃO POR TIPO DE COMBUSTÍVEL
+  renderFuelTypeBreakdown(filteredFuel, fuelCost);
+
+  // 4. GRÁFICO MENSAL & LINHA DO TEMPO
   renderMonthlyChart();
-  renderTimeline();
+  renderFilteredTimeline(filteredFuel, filteredMaint);
+}
+
+function renderFuelTypeBreakdown(fuelList, totalFuelCost) {
+  const box = document.getElementById('rep-fuel-types-list');
+  if (fuelList.length === 0) {
+    box.innerHTML = '<div class="empty" style="padding:8px">Sem dados de abastecimento neste período.</div>';
+    return;
+  }
+
+  const types = {};
+  fuelList.forEach(f => {
+    const t = f.type || 'Outro';
+    if (!types[t]) types[t] = { tot: 0, lit: 0 };
+    types[t].tot += Number(f.tot || 0);
+    types[t].lit += Number(f.lit || 0);
+  });
+
+  let html = '';
+  for (const [name, data] of Object.entries(types)) {
+    const pct = totalFuelCost > 0 ? Math.round((data.tot / totalFuelCost) * 100) : 0;
+    html += `
+      <div style="margin-bottom:8px">
+        <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;margin-bottom:2px">
+          <span>${name}</span>
+          <span>${fmtR(data.tot)} (${pct}%)</span>
+        </div>
+        <div style="background:#0b1120;height:7px;border-radius:10px;overflow:hidden">
+          <div style="background:var(--p);width:${pct}%;height:100%"></div>
+        </div>
+        <div style="font-size:10px;color:var(--m);margin-top:2px">${data.lit.toFixed(1)} Litros • Média ${fmtR(data.tot / data.lit)}/L</div>
+      </div>
+    `;
+  }
+  box.innerHTML = html;
+}
+
+function renderFilteredTimeline(fuels, maints) {
+  const tl = document.getElementById('rep-timeline');
+  const events = [];
+
+  fuels.forEach(f => {
+    events.push({
+      id: f.id,
+      date: f.date,
+      km: f.odo,
+      type: 'fuel',
+      receipt: f.receipt,
+      title: 'Abastecimento (' + f.type + ')',
+      sub: `${f.lit.toFixed(1)}L • ${fmtR(f.tot)}`
+    });
+  });
+
+  maints.forEach(h => {
+    events.push({
+      date: h.date,
+      km: h.km,
+      type: 'maint',
+      title: h.name,
+      sub: h.cost ? fmtR(h.cost) : 'Serviço Feito'
+    });
+  });
+
+  events.sort((a,b) => (b.date > a.date ? 1 : (b.date < a.date ? -1 : (b.km - a.km))));
+
+  if (events.length === 0) {
+    tl.innerHTML = '<div class="empty">Nenhum evento neste período selecionado.</div>';
+    return;
+  }
+
+  tl.innerHTML = events.slice(0, 20).map(e => `
+    <div class="tl-item">
+      <div class="tl-dot ${e.type}"></div>
+      <div style="display:flex;justify-content:space-between;align-items:flex-start">
+        <div>
+          <div style="font-size:12px;font-weight:700">${e.title}</div>
+          <div style="font-size:11px;color:var(--m)">${fmtBR(e.date)} • ${Number(e.km).toLocaleString('pt-BR')} km • <strong style="color:#fff">${e.sub}</strong></div>
+        </div>
+        ${e.receipt ? `<button class="btn btn-o btn-sm" style="color:#60a5fa;border-color:#60a5fa;height:24px;padding:0 6px" onclick="viewReceipt('${e.id}')">🧾 Nota</button>` : ''}
+      </div>
+    </div>
+  `).join('');
 }
 
 function renderMonthlyChart() {
@@ -617,46 +827,9 @@ function renderMonthlyChart() {
   chartBox.innerHTML = html;
 }
 
-function renderTimeline() {
-  const tl = document.getElementById('rep-timeline');
-  const events = [];
-
-  D.f.forEach(f => {
-    events.push({
-      date: f.date,
-      km: f.odo,
-      type: 'fuel',
-      title: 'Abastecimento (' + f.type + ')',
-      sub: `${f.lit.toFixed(1)}L • ${fmtR(f.tot)} ${f.receipt ? '• 🧾 Nota' : ''}`
-    });
-  });
-
-  D.h.forEach(h => {
-    events.push({
-      date: h.date,
-      km: h.km,
-      type: 'maint',
-      title: h.name,
-      sub: h.cost ? fmtR(h.cost) : 'Serviço Feito'
-    });
-  });
-
-  events.sort((a,b) => (b.date > a.date ? 1 : (b.date < a.date ? -1 : (b.km - a.km))));
-
-  if (events.length === 0) {
-    tl.innerHTML = '<div class="empty">Nenhum evento registrado ainda.</div>';
-    return;
-  }
-
-  tl.innerHTML = events.slice(0, 15).map(e => `
-    <div class="tl-item">
-      <div class="tl-dot ${e.type}"></div>
-      <div style="font-size:12px;font-weight:700">${e.title}</div>
-      <div style="font-size:11px;color:var(--m)">${fmtBR(e.date)} • ${Number(e.km).toLocaleString('pt-BR')} km • <strong style="color:#fff">${e.sub}</strong></div>
-    </div>
-  `).join('');
-}
-
+/* ==========================================
+   CALCULADORAS & MANUTENÇÃO
+========================================== */
 function prefillTrip() {
   const vk=D.f.filter(x=>x.kml>0);
   const avgKml=vk.length?(vk.reduce((a,b)=>a+b.kml,0)/vk.length):0;
@@ -815,6 +988,44 @@ function saveMaint(e){
   togMaintForm(0);
 }
 
+function renderMaintList(codo) {
+  const ml=document.getElementById('maint-list');
+  ml.innerHTML=D.m.length?'':'<div class="empty">Nenhum alerta cadastrado. Cadastre acima!</div>';
+  D.m.forEach(m=>{
+    let st='g',txt='',dtxt='';
+    if(m.ikm>0){
+      const rem=(m.km+m.ikm)-codo;
+      if(rem<=0){st='r';txt=`Vencido há ${Math.abs(rem)} km`}
+      else if(rem<=1000){st=st==='r'?'r':'y';txt=`Faltam ${rem} km`}
+      else txt=`Faltam ${rem} km`;
+    }
+    if(m.imo>0&&m.date){
+      const p=m.date.split('-');
+      const nx=new Date(p[0],p[1]-1,p[2]);
+      nx.setMonth(nx.getMonth()+m.imo);
+      const diff=Math.ceil((nx-new Date())/86400000);
+      if(diff<=0){st='r';dtxt=`Venceu há ${Math.abs(diff)} dias`}
+      else if(diff<=15){st=st==='r'?'r':'y';dtxt=`Faltam ${diff} dias`}
+      else dtxt=`Faltam ${diff} dias`;
+    }
+    const badge=st==='r'?'<span class="b-r">🚨 Vencido</span>':(st==='y'?'<span class="b-y">⚠️ Próximo</span>':'<span class="b-g">✅ Em dia</span>');
+    ml.innerHTML+=`<div class="item">
+      <div style="display:flex;justify-content:space-between;margin-bottom:6px">
+        <strong>${m.name}</strong>${badge}
+      </div>
+      <div style="font-size:12px;color:var(--m);margin-bottom:6px">Última: ${fmtBR(m.date)} aos ${m.km.toLocaleString('pt-BR')} km</div>
+      <div style="font-size:12px;background:#000;padding:6px;border-radius:6px;margin-bottom:8px">
+        ${txt?`<div>🛣️ <strong>Km:</strong> ${txt}</div>`:''}
+        ${dtxt?`<div>📅 <strong>Data:</strong> ${dtxt}</div>`:''}
+      </div>
+      <div style="display:flex;gap:6px">
+        <button class="btn btn-g btn-sm" style="flex:1" onclick="openDone('${m.id}')">✅ Troca Feita</button>
+        <button class="btn btn-o btn-sm" style="color:var(--r)" onclick="delM('${m.id}')">🗑️</button>
+      </div>
+    </div>`;
+  });
+}
+
 function delM(id){if(confirm('Excluir item?')){D.m=D.m.filter(x=>x.id!==id);save()}}
 
 function openDone(id){
@@ -853,3 +1064,4 @@ function impData(e){
 </script>
 </body>
 </html>
+```
