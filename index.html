@@ -28,7 +28,7 @@ header{position:fixed;top:0;left:0;right:0;height:52px;background:var(--s);displ
 label{display:block;font-size:12px;color:var(--m);margin-bottom:3px;font-weight:600}
 input,select{width:100%;height:44px;background:#0b1120;border:1px solid var(--br);border-radius:8px;padding:0 10px;color:#fff;font-size:14px;outline:none}
 input:focus,select:focus{border-color:var(--p)}
-.btn{width:100%;height:46px;border:none;border-radius:8px;font-weight:700;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px}
+.btn{width:100%;height:46px;border:none;border-radius:8px;font-weight:700;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;text-decoration:none}
 .btn:active{transform:scale(.98)}
 .btn-p{background:var(--p);color:#fff}.btn-g{background:var(--g);color:#fff}.btn-o{background:transparent;border:1px solid var(--br);color:var(--t)}
 .btn-sm{height:30px;padding:0 8px;font-size:11px;width:auto}
@@ -103,18 +103,18 @@ nav{position:fixed;bottom:0;left:0;right:0;height:64px;background:var(--s);borde
         <input type="checkbox" id="f-full" checked style="width:20px;height:20px">
       </div>
 
-      <!-- CHAVE DE ACESSO DA NOTA FISCAL (44 DÍGITOS) -->
+      <!-- CHAVE DE ACESSO NF-E / NFC-E -->
       <div style="margin-bottom:12px;background:#0b1120;border:1px solid var(--br);padding:10px;border-radius:8px">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
-          <label style="margin:0">Chave da Nota / Cupom Fiscal (Opcional)</label>
+          <label style="margin:0">Chave da Nota / Cupom (44 dígitos)</label>
           <span id="nfe-counter" style="font-size:10px;color:var(--m);font-weight:700">0/44</span>
         </div>
         
         <div style="display:flex;gap:6px">
-          <input type="text" id="f-nfe" inputmode="numeric" placeholder="Cole ou digite os 44 números" maxlength="54" oninput="validateNfeInput(this)" style="font-size:12px;letter-spacing:0.5px">
+          <input type="text" id="f-nfe" inputmode="numeric" placeholder="Cole os 44 números da nota" maxlength="54" oninput="validateNfeInput(this)" style="font-size:12px;letter-spacing:0.5px">
           <button type="button" class="btn btn-o btn-sm" style="width:65px;height:44px" onclick="pasteNfe()">📋 Colar</button>
         </div>
-        <div id="nfe-tip" style="font-size:10px;color:var(--m);margin-top:4px">Copie a chave de acesso do SMS, e-mail ou app do posto.</div>
+        <div style="font-size:10px;color:var(--m);margin-top:4px">Copie a chave do SMS, WhatsApp, e-mail ou cupom do posto.</div>
       </div>
 
       <button type="submit" class="btn btn-p" id="f-btn">Salvar Abastecimento</button>
@@ -320,20 +320,30 @@ nav{position:fixed;bottom:0;left:0;right:0;height:64px;background:var(--s);borde
   <div id="maint-list"></div>
 </section>
 
-<!-- MODAL VISUALIZAR CHAVE DA NOTA FISCAL -->
+<!-- MODAL VISUALIZAR CHAVE DA NOTA FISCAL (COM DETECÇÃO INTELIGENTE SEFAZ) -->
 <div class="modal" id="m-view-nfe">
   <div class="mbox" style="text-align:center">
-    <div class="card-t"><span>🧾 Chave de Acesso NF-e</span><button class="btn btn-o btn-sm" onclick="closeM('m-view-nfe')">✕</button></div>
+    <div class="card-t"><span>🧾 Consulta da Nota Fiscal</span><button class="btn btn-o btn-sm" onclick="closeM('m-view-nfe')">✕</button></div>
     
-    <div style="background:#0b1120;border:1px solid var(--br);padding:14px 10px;border-radius:8px;margin-bottom:12px">
-      <div style="font-size:10px;color:var(--m);margin-bottom:6px">CHAVE (44 DÍGITOS):</div>
-      <div id="nfe-modal-display" style="font-family:monospace;font-size:13px;color:#60a5fa;letter-spacing:1px;word-break:break-all;line-height:1.5;font-weight:700"></div>
+    <div style="background:#0b1120;border:1px solid var(--br);padding:12px 10px;border-radius:8px;margin-bottom:10px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+        <span id="nfe-modal-state" style="font-size:11px;font-weight:700;color:var(--g)">SEFAZ</span>
+        <span id="nfe-modal-model" style="font-size:10px;color:var(--m);font-weight:700">Modelo</span>
+      </div>
+      <div id="nfe-modal-display" style="font-family:monospace;font-size:12px;color:#60a5fa;letter-spacing:1px;word-break:break-all;line-height:1.5;font-weight:700"></div>
+    </div>
+
+    <div style="font-size:11px;color:var(--g);margin-bottom:12px" id="nfe-copied-msg">
+      ✓ Chave copiada automaticamente para sua área de transferência!
     </div>
 
     <div style="display:flex;flex-direction:column;gap:8px">
-      <button class="btn btn-p" onclick="copyNfeKey()">📋 Copiar Chave</button>
-      <button class="btn btn-o" onclick="openSefazPortal()">🌐 Consultar no Portal SEFAZ</button>
-      <button class="btn btn-o" style="margin-top:4px" onclick="closeM('m-view-nfe')">Fechar</button>
+      <!-- Botão Direto para o Portal Correto -->
+      <a id="btn-open-sefaz" class="btn btn-p" target="_blank" rel="noopener noreferrer">
+        🌐 Abrir SEFAZ do seu Estado
+      </a>
+      <button class="btn btn-o" onclick="copyNfeKey()">📋 Copiar Chave Novamente</button>
+      <button class="btn btn-o" onclick="closeM('m-view-nfe')">Fechar</button>
     </div>
   </div>
 </div>
@@ -376,6 +386,41 @@ let isMultiMode=false;
 let currentViewingKey = '';
 let currentFilterMode = 'all';
 
+// MAPA DE CÓDIGOS IBGE DAS SEFAZ ESTADUAIS
+const UF_MAP = {
+  '11': 'RO', '12': 'AC', '13': 'AM', '14': 'RR', '15': 'PA', '16': 'AP', '17': 'TO',
+  '21': 'MA', '22': 'PI', '23': 'CE', '24': 'RN', '25': 'PB', '26': 'PE', '27': 'AL', '28': 'SE', '29': 'BA',
+  '31': 'MG', '32': 'ES', '33': 'RJ', '35': 'SP',
+  '41': 'PR', '42': 'SC', '43': 'RS',
+  '50': 'MS', '51': 'MT', '52': 'GO', '53': 'DF'
+};
+
+// PORTAIS OFICIAIS DE CONSULTA NFC-E (CUPOM DE POSTO) POR ESTADO
+const NFCE_URLS = {
+  'SP': 'https://www.nfce.fazenda.sp.gov.br/NFCeConsultaPublica/Paginas/ConsultaPublica.aspx',
+  'PR': 'https://www.fazenda.pr.gov.br/nfce/consulta',
+  'RS': 'https://www.sefaz.rs.gov.br/NFCE/NFCE-COM.aspx',
+  'SC': 'https://sat.sef.sc.gov.br/nfce/consulta',
+  'MG': 'https://portalsped.fazenda.mg.gov.br/portalnfce/sistema/consultaarg.xhtml',
+  'RJ': 'https://www4.fazenda.rj.gov.br/consultaNFCe/paginas/consultaChaveAcesso.faces',
+  'BA': 'https://nfe.sefaz.ba.gov.br/servicos/nfce/modulos/geral/NFCE_consulta_chave_acesso.aspx',
+  'GO': 'https://nfe.sefaz.go.gov.br/nfeweb/sites/nfce/danfeNFCe',
+  'DF': 'https://dec.fazenda.df.gov.br/ConsultarNFCe.aspx',
+  'ES': 'https://app.sefaz.es.gov.br/ConsultaNFCe',
+  'MS': 'https://www.dfe.ms.gov.br/nfce/consulta',
+  'MT': 'https://www.sefaz.mt.gov.br/nfce/consultanfce',
+  'PE': 'https://nfce.sefaz.pe.gov.br/nfce-web/consultarNFCe.do',
+  'CE': 'https://sistemas.sefaz.ce.gov.br/nfce-consulta/',
+  'PB': 'https://www.sefaz.pb.gov.br/ser/servicos-online/consulta-publica-nfc-e',
+  'RN': 'https://uvt2.set.rn.gov.br/#/consultar-nfce',
+  'AL': 'https://nfce.sefaz.al.gov.br/consultaNFCe.aspx',
+  'SE': 'https://www.sefaz.se.gov.br/nfce/consulta',
+  'PA': 'https://app.sefa.pa.gov.br/consulta-nfce/',
+  'AM': 'https://sistemas.sefaz.am.gov.br/nfceconsulta/',
+  'RO': 'https://www.sefin.ro.gov.br/consultanfce/',
+  'TO': 'https://www.sefaz.to.gov.br/nfce/consulta'
+};
+
 window.onload=()=>{
   const s=localStorage.getItem(SKEY);
   if(s)try{D=Object.assign(D,JSON.parse(s))}catch(e){}
@@ -409,16 +454,13 @@ function prevL(){
   document.getElementById('f-lit').innerText=(p>0?(t/p):0).toFixed(2)+' L';
 }
 
-/* LÓGICA DA CHAVE NF-E (44 DÍGITOS) */
+/* VALIDAÇÃO DA CHAVE */
 function validateNfeInput(input) {
-  // Limpa tudo que não for dígito
   let clean = input.value.replace(/\D/g, '').slice(0, 44);
   input.value = clean;
-  
   const len = clean.length;
   const counter = document.getElementById('nfe-counter');
   counter.innerText = `${len}/44`;
-  
   if (len === 44) {
     counter.style.color = 'var(--g)';
     counter.innerText = '✓ 44/44 (Pronto)';
@@ -439,8 +481,7 @@ async function pasteNfe() {
       alert('Nenhum número encontrado na área de transferência.');
     }
   } catch (err) {
-    // Fallback caso permissão do navegador bloqueie
-    const manual = prompt('Cole a chave da nota fiscal aqui:');
+    const manual = prompt('Cole os números da chave aqui:');
     if (manual) {
       const clean = manual.replace(/\D/g, '').slice(0, 44);
       const input = document.getElementById('f-nfe');
@@ -450,26 +491,52 @@ async function pasteNfe() {
   }
 }
 
+/* CONSULTA INTELIGENTE DA SEFAZ */
 function viewNfe(key) {
   currentViewingKey = key.replace(/\D/g, '');
-  // Formata em blocos de 4 para ficar super legível: XXXX XXXX XXXX...
-  const formatted = currentViewingKey.replace(/(\d{4})/g, '$1 ').trim();
+  const clean = currentViewingKey;
+
+  // Formata chave em blocos de 4
+  const formatted = clean.replace(/(\d{4})/g, '$1 ').trim();
   document.getElementById('nfe-modal-display').innerText = formatted;
+
+  // Identifica UF e Modelo
+  const ufCode = clean.slice(0, 2);
+  const uf = UF_MAP[ufCode] || 'BR';
+  const modelCode = clean.slice(20, 22);
+  const isNFCe = (modelCode === '65');
+  const modelLabel = isNFCe ? 'Cupom de Posto (NFC-e Mod. 65)' : 'Nota Grande (NF-e Mod. 55)';
+
+  document.getElementById('nfe-modal-state').innerText = `SEFAZ - ${uf}`;
+  document.getElementById('nfe-modal-model').innerText = modelLabel;
+
+  // Define a URL correta do Portal da SEFAZ
+  let targetUrl = '';
+  if (isNFCe) {
+    // É cupom de posto -> vai direto para o portal do estado
+    targetUrl = NFCE_URLS[uf] || 'https://dfe-portal.svrs.rs.gov.br/Nfce/Consulta';
+  } else {
+    // É NF-e modelo 55 -> portal nacional
+    targetUrl = 'https://www.nfe.fazenda.gov.br/portal/consultaResumida.aspx';
+  }
+
+  const btnOpen = document.getElementById('btn-open-sefaz');
+  btnOpen.href = targetUrl;
+  btnOpen.innerText = `🌐 Abrir Portal SEFAZ (${uf})`;
+
+  // Copia automaticamente para a memória
+  copyNfeKey(false);
+
   openM('m-view-nfe');
 }
 
-function copyNfeKey() {
+function copyNfeKey(showAlert = true) {
   if (!currentViewingKey) return;
   navigator.clipboard.writeText(currentViewingKey).then(() => {
-    alert('Chave copiada com sucesso!');
+    if (showAlert) alert('Chave copiada com sucesso! Basta colar no portal da SEFAZ.');
   }).catch(() => {
-    prompt('Copie a chave abaixo:', currentViewingKey);
+    if (showAlert) prompt('Copie a chave abaixo:', currentViewingKey);
   });
-}
-
-function openSefazPortal() {
-  // Abre o Portal Nacional da NF-e
-  window.open('https://www.nfe.fazenda.gov.br/portal/consultaRecibos.aspx', '_blank');
 }
 
 function resFuel(){
@@ -518,7 +585,6 @@ function saveFuel(e){
 }
 
 function render(){
-  // Recalcular consumo entre tanques cheios
   const s=[...D.f].sort((a,b)=>a.odo-b.odo);
   let lf=-1;
   s.forEach((it,i)=>{
@@ -537,7 +603,6 @@ function render(){
   });
   D.f=s.reverse();
 
-  // Resumos do topo
   const vk=D.f.filter(x=>x.kml>0);
   const avgKml=vk.length?(vk.reduce((a,b)=>a+b.kml,0)/vk.length):0;
   document.getElementById('s-avg').innerText=avgKml>0?avgKml.toFixed(1)+' km/L':'-- km/L';
@@ -547,7 +612,6 @@ function render(){
   document.getElementById('s-odo').innerText=codo.toLocaleString('pt-BR')+' km';
   document.getElementById('m-odo').innerText=codo.toLocaleString('pt-BR')+' km';
 
-  // Histórico na aba de abastecimento
   const fl=document.getElementById('fuel-list');
   fl.innerHTML=D.f.length?'':'<div class="empty">Nenhum abastecimento gravado.</div>';
   D.f.forEach(f=>{
@@ -574,24 +638,16 @@ function render(){
   renderMaintList(codo);
 }
 
-/* ========================================================
-   SISTEMA DE FILTRO E RELATÓRIO AVANÇADO POR DATAS
-======================================================== */
 function setFilter(mode, el) {
   currentFilterMode = mode;
   document.querySelectorAll('.f-chip').forEach(c => c.classList.remove('act'));
   if(el) el.classList.add('act');
-  
-  const customBox = document.getElementById('custom-date-box');
-  customBox.style.display = (mode === 'custom') ? 'block' : 'none';
-
+  document.getElementById('custom-date-box').style.display = (mode === 'custom') ? 'block' : 'none';
   renderAdvancedReports();
 }
 
 function applyCustomFilter() {
-  if (currentFilterMode === 'custom') {
-    renderAdvancedReports();
-  }
+  if (currentFilterMode === 'custom') renderAdvancedReports();
 }
 
 function getFilterDateRange() {
@@ -639,7 +695,6 @@ function renderAdvancedReports() {
     return true;
   });
 
-  // 1. Quilometragem e Custos
   const odos = filteredFuel.map(x => Number(x.odo)).filter(x => x > 0);
   let totalDist = 0;
   if (odos.length > 1) {
@@ -674,7 +729,6 @@ function renderAdvancedReports() {
   document.getElementById('rep-sub-maint').innerText = fmtR(maintCost);
   document.getElementById('rep-grand-total').innerText = fmtR(grandTotal);
 
-  // 2. Consumo (km/L)
   const validKmls = filteredFuel.map(x => x.kml).filter(x => x !== null && x > 0);
   const totalLiters = filteredFuel.reduce((acc, x) => acc + (Number(x.lit) || 0), 0);
   
@@ -691,7 +745,6 @@ function renderAdvancedReports() {
   document.getElementById('rep-tot-liters').innerText = totalLiters.toFixed(1) + ' L';
   document.getElementById('rep-avg-price').innerText = totalLiters > 0 ? fmtR(fuelCost / totalLiters) : 'R$ 0,00';
 
-  // 3. Combustíveis e Gráfico
   renderFuelTypeBreakdown(filteredFuel, fuelCost);
   renderMonthlyChart();
   renderFilteredTimeline(filteredFuel, filteredMaint);
@@ -823,9 +876,6 @@ function renderMonthlyChart() {
   chartBox.innerHTML = html;
 }
 
-/* ==========================================
-   CALCULADORAS & MANUTENÇÃO
-========================================== */
 function prefillTrip() {
   const vk=D.f.filter(x=>x.kml>0);
   const avgKml=vk.length?(vk.reduce((a,b)=>a+b.kml,0)/vk.length):0;
@@ -1057,4 +1107,4 @@ function impData(e){
 </script>
 </body>
 </html>
-```  
+```
