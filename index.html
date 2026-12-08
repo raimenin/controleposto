@@ -10,93 +10,151 @@
 <meta name="apple-mobile-web-app-title" content="V-DRIVE">
 <title>V-DRIVE</title>
 
+<!-- ÍCONES EMBUTIDOS DE ALTA DEFINIÇÃO (NUNCA FICAM EM BRANCO) -->
 <link rel="icon" id="app-icon" type="image/png">
 <link rel="apple-touch-icon" id="apple-icon">
 <link rel="manifest" id="app-manifest">
 
 <script>
 (function(){
-  function generateIcon(size) {
+  function generateCarIcon(size) {
     const c = document.createElement('canvas');
     c.width = size; c.height = size;
     const ctx = c.getContext('2d');
     const s = size / 192;
+
+    // Fundo sólido escuro (impede que o Chrome deixe fundo branco)
     ctx.fillStyle = '#0f172a';
     ctx.beginPath();
     if (ctx.roundRect) ctx.roundRect(0, 0, size, size, 42 * s);
     else ctx.rect(0, 0, size, size);
     ctx.fill();
+
+    // Borda Neon
     ctx.strokeStyle = '#3b82f6';
     ctx.lineWidth = 5 * s;
     ctx.stroke();
+
     ctx.save();
     ctx.scale(s, s);
-    ctx.strokeStyle = '#ffffff';
-    ctx.lineWidth = 9;
-    ctx.beginPath();
-    ctx.arc(52, 116, 21, 0, Math.PI * 2);
-    ctx.stroke();
+
+    // Carroceria principal (Lataria)
     ctx.fillStyle = '#3b82f6';
     ctx.beginPath();
-    ctx.arc(52, 116, 7, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.strokeStyle = '#ffffff';
-    ctx.lineWidth = 9;
-    ctx.beginPath();
-    ctx.arc(140, 116, 21, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.fillStyle = '#3b82f6';
-    ctx.beginPath();
-    ctx.arc(140, 116, 7, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.strokeStyle = '#3b82f6';
-    ctx.lineWidth = 8;
-    ctx.lineCap = 'round';
-    ctx.lineJoin = 'round';
-    ctx.beginPath();
-    ctx.moveTo(52, 116);
-    ctx.lineTo(84, 114);
-    ctx.lineTo(106, 86);
-    ctx.lineTo(72, 86);
+    ctx.moveTo(26, 118);
+    ctx.lineTo(26, 98);
+    ctx.quadraticCurveTo(30, 88, 48, 86);
+    ctx.lineTo(66, 86);
+    ctx.lineTo(82, 58);
+    ctx.quadraticCurveTo(86, 52, 98, 52);
+    ctx.lineTo(128, 52);
+    ctx.quadraticCurveTo(138, 52, 144, 62);
+    ctx.lineTo(158, 86);
+    ctx.lineTo(166, 92);
+    ctx.quadraticCurveTo(174, 96, 174, 106);
+    ctx.lineTo(174, 118);
+    ctx.lineTo(158, 118);
+    // Caixa de roda dianteira
+    ctx.arc(138, 118, 20, 0, Math.PI, true);
+    ctx.lineTo(74, 118);
+    // Caixa de roda traseira
+    ctx.arc(54, 118, 20, 0, Math.PI, true);
+    ctx.lineTo(26, 118);
     ctx.closePath();
-    ctx.fillStyle = '#1e293b';
     ctx.fill();
-    ctx.stroke();
+
+    // Janelas (Vidros escuros)
+    ctx.fillStyle = '#0b1120';
+    ctx.beginPath();
+    ctx.moveTo(70, 84);
+    ctx.lineTo(84, 60);
+    ctx.lineTo(108, 60);
+    ctx.lineTo(108, 84);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.moveTo(114, 60);
+    ctx.lineTo(128, 60);
+    ctx.lineTo(144, 84);
+    ctx.lineTo(114, 84);
+    ctx.closePath();
+    ctx.fill();
+
+    // Farol dianteiro (Amarelo/Branco)
+    ctx.fillStyle = '#fef08a';
+    ctx.beginPath();
+    ctx.moveTo(164, 98);
+    ctx.lineTo(173, 101);
+    ctx.lineTo(171, 108);
+    ctx.lineTo(160, 105);
+    ctx.closePath();
+    ctx.fill();
+
+    // Lanterna traseira (Vermelha)
+    ctx.fillStyle = '#ef4444';
+    ctx.beginPath();
+    ctx.moveTo(26, 99);
+    ctx.lineTo(34, 99);
+    ctx.lineTo(32, 107);
+    ctx.lineTo(26, 107);
+    ctx.closePath();
+    ctx.fill();
+
+    // Roda Traseira
     ctx.strokeStyle = '#ffffff';
     ctx.lineWidth = 7;
     ctx.beginPath();
-    ctx.moveTo(140, 116);
-    ctx.lineTo(118, 60);
-    ctx.lineTo(102, 60);
+    ctx.arc(54, 118, 15, 0, Math.PI * 2);
     ctx.stroke();
-    ctx.fillStyle = '#f59e0b';
-    ctx.beginPath();
-    ctx.moveTo(70, 82);
-    ctx.quadraticCurveTo(92, 70, 114, 76);
-    ctx.lineTo(104, 92);
-    ctx.lineTo(70, 88);
-    ctx.closePath();
+    ctx.fillStyle = '#1e293b';
     ctx.fill();
-    ctx.strokeStyle = '#ffffff';
-    ctx.lineWidth = 6;
+    ctx.fillStyle = '#60a5fa';
     ctx.beginPath();
-    ctx.moveTo(52, 82);
-    ctx.quadraticCurveTo(64, 82, 74, 86);
+    ctx.arc(54, 118, 5, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Roda Dianteira
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 7;
+    ctx.beginPath();
+    ctx.arc(138, 118, 15, 0, Math.PI * 2);
     ctx.stroke();
+    ctx.fillStyle = '#1e293b';
+    ctx.fill();
+    ctx.fillStyle = '#60a5fa';
+    ctx.beginPath();
+    ctx.arc(138, 118, 5, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Linha de detalhe esportivo
+    ctx.strokeStyle = '#60a5fa';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(38, 98);
+    ctx.lineTo(158, 98);
+    ctx.stroke();
+
+    // Texto V-DRIVE
     ctx.fillStyle = '#38bdf8';
-    ctx.font = '900 22px system-ui, sans-serif';
+    ctx.font = '900 21px system-ui, sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText('TIGGER', 96, 168);
+    ctx.fillText('V-DRIVE', 96, 168);
+
     ctx.restore();
     return c.toDataURL('image/png');
   }
-  const icon192 = generateIcon(192);
-  const icon512 = generateIcon(512);
+
+  const icon192 = generateCarIcon(192);
+  const icon512 = generateCarIcon(512);
+
   document.getElementById('app-icon').href = icon192;
   document.getElementById('apple-icon').href = icon192;
+
+  // Manifesto PWA
   const manifest = {
-    name: "Tigger - Gestão de Moto",
-    short_name: "Tigger",
+    name: "V-DRIVE - Gestão Veicular",
+    short_name: "V-DRIVE",
     start_url: window.location.href,
     display: "standalone",
     background_color: "#0f172a",
@@ -157,7 +215,7 @@ nav{position:fixed;bottom:0;left:0;right:0;height:64px;background:var(--s);borde
 </head>
 <body>
 <header>
-  <div class="app-t">🏍️ TIGGER</div>
+  <div class="app-t">🚗 V-DRIVE</div>
   <button class="btn btn-o btn-sm" onclick="openM('m-backup')">💾 Backup</button>
 </header>
 <section id="t-fuel" class="tab act">
@@ -175,12 +233,12 @@ nav{position:fixed;bottom:0;left:0;right:0;height:64px;background:var(--s);borde
         <div><label>Combustível</label><select id="f-type"><option>Gasolina Comum</option><option>Gasolina Aditivada</option><option>Etanol</option></select></div>
       </div>
       <div class="g2" style="margin-bottom:8px">
-        <div><label>Total Pago (R$)</label><input type="number" step="0.01" inputmode="decimal" id="f-tot" placeholder="60.00" oninput="prevL()" required></div>
+        <div><label>Total Pago (R$)</label><input type="number" step="0.01" inputmode="decimal" id="f-tot" placeholder="150.00" oninput="prevL()" required></div>
         <div><label>Preço/Litro (R$)</label><input type="number" step="0.001" inputmode="decimal" id="f-pri" placeholder="5.79" oninput="prevL()" required></div>
       </div>
       <div style="margin-bottom:8px">
         <label>Quilometragem do Painel (Km)</label>
-        <input type="number" id="f-odo" placeholder="Ex: 12500" required>
+        <input type="number" id="f-odo" placeholder="Ex: 54300" required>
       </div>
       <div style="display:flex;justify-content:space-between;background:#0b1120;padding:8px 10px;border-radius:8px;margin-bottom:8px;font-size:13px">
         <span>Litros calculados:</span><strong id="f-lit" style="color:var(--p)">0.00 L</strong>
@@ -275,8 +333,8 @@ nav{position:fixed;bottom:0;left:0;right:0;height:64px;background:var(--s);borde
   <div class="card">
     <div class="card-t">🛣️ Calculadora de Viagem</div>
     <div class="g2" style="margin-bottom:8px">
-      <div><label>Distância (Km)</label><input type="number" id="tr-dist" placeholder="Ex: 180" oninput="calcTrip()"></div>
-      <div><label>Consumo (Km/L)</label><input type="number" step="0.1" id="tr-kml" placeholder="Ex: 35" oninput="calcTrip()"></div>
+      <div><label>Distância (Km)</label><input type="number" id="tr-dist" placeholder="Ex: 280" oninput="calcTrip()"></div>
+      <div><label>Consumo (Km/L)</label><input type="number" step="0.1" id="tr-kml" placeholder="Ex: 11.5" oninput="calcTrip()"></div>
     </div>
     <div class="g2" style="margin-bottom:8px">
       <div><label>Preço Combustível</label><input type="number" step="0.001" id="tr-price" placeholder="Ex: 5.79" oninput="calcTrip()"></div>
@@ -302,7 +360,7 @@ nav{position:fixed;bottom:0;left:0;right:0;height:64px;background:var(--s);borde
     </div>
     <div id="fl-res" style="display:none;text-align:center;padding:12px;border-radius:8px;margin-bottom:10px">
       <div id="fl-ratio" style="font-size:12px;font-weight:700"></div>
-      <div id="fl-win" style="font-size:18px;font-weight:900;margin-4px 0"></div>
+      <div id="fl-win" style="font-size:18px;font-weight:900;margin:4px 0"></div>
       <small id="fl-tip" style="color:var(--m)"></small>
     </div>
     <div style="display:flex;gap:6px;align-items:center;margin-top:6px">
@@ -332,28 +390,27 @@ nav{position:fixed;bottom:0;left:0;right:0;height:64px;background:var(--s);borde
             <option>Troca de Óleo</option>
             <option>Filtro de Óleo</option>
             <option>Filtro de Ar</option>
-            <option>Kit Transmissão (Relação)</option>
+            <option>Filtro de Combustível</option>
             <option>Pastilhas de Freio</option>
-            <option>Pneu Dianteiro</option>
-            <option>Pneu Traseiro</option>
-            <option>Vela de Ignição</option>
-            <option>Fluido de Freio</option>
-            <option>Cabo de Embreagem / Acelerador</option>
+            <option>Pneus</option>
+            <option>Correia Dentada</option>
+            <option>Alinhamento e Balanceamento</option>
+            <option>Velas de Ignição</option>
             <option value="custom">Outro (Digitar nome...)</option>
           </select>
         </div>
         <div id="m-c-name-div" style="display:none;margin-bottom:8px">
-          <label>Nome Personalizado</label><input type="text" id="m-c-name" placeholder="Ex: Retentor de Bengala">
+          <label>Nome Personalizado</label><input type="text" id="m-c-name" placeholder="Ex: Fluido de Arrefecimento">
         </div>
       </div>
       <div id="box-multi" style="display:none;margin-bottom:10px">
         <label>Marque os itens trocados:</label>
-        <label class="chk-item"><input type="checkbox" name="pkg" value="Troca de Óleo"> 🛢️ Troca de Óleo (3.000 km / 6m)</label>
-        <label class="chk-item"><input type="checkbox" name="pkg" value="Filtro de Óleo"> ⚙️ Filtro de Óleo (6.000 km)</label>
-        <label class="chk-item"><input type="checkbox" name="pkg" value="Filtro de Ar"> 💨 Filtro de Ar (6.000 km / 12m)</label>
-        <label class="chk-item"><input type="checkbox" name="pkg" value="Kit Transmissão (Relação)"> ⛓️ Kit Transmissão (15.000 km)</label>
-        <label class="chk-item"><input type="checkbox" name="pkg" value="Pastilhas de Freio"> 🛑 Pastilhas de Freio (10.000 km)</label>
-        <label class="chk-item"><input type="checkbox" name="pkg" value="Fluido de Freio"> 🏍️ Fluido de Freio (12 meses)</label>
+        <label class="chk-item"><input type="checkbox" name="pkg" value="Troca de Óleo"> 🛢️ Troca de Óleo (10.000 km / 6m)</label>
+        <label class="chk-item"><input type="checkbox" name="pkg" value="Filtro de Óleo"> ⚙️ Filtro de Óleo (10.000 km / 6m)</label>
+        <label class="chk-item"><input type="checkbox" name="pkg" value="Filtro de Ar"> 💨 Filtro de Ar (10.000 km / 12m)</label>
+        <label class="chk-item"><input type="checkbox" name="pkg" value="Filtro de Combustível"> ⛽ Filtro de Combustível (10.000 km / 12m)</label>
+        <label class="chk-item"><input type="checkbox" name="pkg" value="Pastilhas de Freio"> 🛑 Pastilhas de Freio (20.000 km)</label>
+        <label class="chk-item"><input type="checkbox" name="pkg" value="Alinhamento e Balanceamento"> 🚗 Alinhamento/Balanceamento (10.000 km / 6m)</label>
       </div>
       <div class="g2" style="margin-bottom:8px">
         <div><label>Data da troca</label><input type="date" id="m-date" required></div>
@@ -361,12 +418,12 @@ nav{position:fixed;bottom:0;left:0;right:0;height:64px;background:var(--s);borde
       </div>
       <div id="box-intervals">
         <div class="g2" style="margin-bottom:8px">
-          <div><label>Trocar a cada (Km)</label><input type="number" id="m-ikm" placeholder="3000"></div>
+          <div><label>Trocar a cada (Km)</label><input type="number" id="m-ikm" placeholder="10000"></div>
           <div><label>Ou a cada (Meses)</label><input type="number" id="m-imo" placeholder="6"></div>
         </div>
       </div>
       <div style="margin-bottom:10px">
-        <label>Valor Total R$ (Opcional)</label><input type="number" step="0.01" id="m-cost" placeholder="Ex: 120.00">
+        <label>Valor Total R$ (Opcional)</label><input type="number" step="0.01" id="m-cost" placeholder="Ex: 250.00">
       </div>
       <button type="submit" class="btn btn-g">Salvar no Painel</button>
     </form>
@@ -424,7 +481,7 @@ nav{position:fixed;bottom:0;left:0;right:0;height:64px;background:var(--s);borde
 <script>
 let D={th:70,odo:0,f:[],m:[],h:[]};
 // CHAVE EXCLUSIVA DESTE REPOSITÓRIO:
-const SKEY='dados_meu_tigger_posto';
+const SKEY='dados_vdrive_carro_v1';
 let isMultiMode=false;
 let currentViewingKey = '';
 let currentFilterMode = 'all';
@@ -952,16 +1009,16 @@ function saveMaint(e){
     const chks = document.querySelectorAll('input[name="pkg"]:checked');
     if (!chks.length) { alert('Selecione pelo menos um item do pacote!'); return; }
     const defaults = {
-      'Troca de Óleo': { ikm: 3000, imo: 6 },
-      'Filtro de Óleo': { ikm: 6000, imo: 12 },
-      'Filtro de Ar': { ikm: 6000, imo: 12 },
-      'Kit Transmissão (Relação)': { ikm: 15000, imo: 0 },
-      'Pastilhas de Freio': { ikm: 10000, imo: 0 },
-      'Fluido de Freio': { ikm: 10000, imo: 12 }
+      'Troca de Óleo': { ikm: 10000, imo: 6 },
+      'Filtro de Óleo': { ikm: 10000, imo: 6 },
+      'Filtro de Ar': { ikm: 10000, imo: 12 },
+      'Filtro de Combustível': { ikm: 10000, imo: 12 },
+      'Pastilhas de Freio': { ikm: 20000, imo: 0 },
+      'Alinhamento e Balanceamento': { ikm: 10000, imo: 6 }
     };
     chks.forEach(chk => {
       const name = chk.value;
-      const def = defaults[name] || { ikm: 3000, imo: 6 };
+      const def = defaults[name] || { ikm: 10000, imo: 6 };
       let existing = D.m.find(x => x.name === name);
       if (existing) {
         existing.date = date; existing.km = km;
@@ -1046,7 +1103,7 @@ function saveDone(e){
 function expData(){
   const a=document.createElement('a');
   a.href=URL.createObjectURL(new Blob([JSON.stringify(D,null,2)],{type:'application/json'}));
-  a.download='backup_tigger.json';a.click();
+  a.download='backup_vdrive.json';a.click();
 }
 function impData(e){
   const f=e.target.files[0];if(!f)return;
